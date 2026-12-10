@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ismlar daftari · Vercel + TiDB Cloud</title>
+<meta name="description" content="Ismingizni yozing, u TiDB Cloud (MySQL) bazasiga saqlanadi. Platforma muallifi: Zokirov Johongirbek Ilxomjonovo'g'li.">
+<meta name="author" content="Zokirov Johongirbek Ilxomjonov o'g'li">
+<meta name="theme-color" content="#061a21">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e7c86'/%3E%3Cpath d='M10 9.5h12v13H10z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 14h6M13 18h4' stroke='%23f2c261' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg0: #051920;
+    --bg1: #0a2d38;
+    --ink: #f3fafb;
+    --ink-2: #b9d0d4;
+    --ink-3: #8fb0b6;
+    --teal: #2dd4bf;
+    --teal-d: #0e7c86;
+    --gold: #f2c261;
+    --red: #ff8d86;
+    --line: rgba(255, 255, 255, .12);
+    --glass: rgba(255, 255, 255, .06);
+    --radius: 22px;
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg0); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--ink);
+    background: radial-gradient(1200px 700px at 15% -10%, #0f4a58 0%, transparent 60%),
+                radial-gradient(900px 600px at 95% 10%, #123a5a 0%, transparent 55%),
+                linear-gradient(180deg, var(--bg1), var(--bg0) 60%);
+    background-color: var(--bg0);
+    overflow-x: hidden;
+  }
+
+  /* ---- fon bezaklari ---- */
+  .orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .45; animation: drift 18s ease-in-out infinite alternate; }
+  .orb.a { width: 420px; height: 420px; left: -120px; top: 80px; background: #0e9aa7; }
+  .orb.b { width: 360px; height: 360px; right: -100px; top: 260px; background: #3a6ea5; animation-duration: 22s; }
+  .orb.c { width: 300px; height: 300px; left: 38%; bottom: -140px; background: #d9a441; opacity: .22; animation-duration: 26s; }
+  @keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(40px, -30px, 0) scale(1.12); } }
+  .grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+            mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+  }
+
+  .wrap { position: relative; z-index: 1; width: min(760px, 100% - 32px); margin: 0 auto; padding: 22px 0 48px; }
+
+  /* ---- yuqori panel ---- */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 40px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.01em; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #12a3ae, #0e7c86); box-shadow: 0 8px 22px rgba(14,124,134,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+  .tech { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: var(--glass); border: 1px solid var(--line);
+  }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(45,212,191,.6); animation: pulse 2.2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(45,212,191,0); } 100% { box-shadow: 0 0 0 0 rgba(45,212,191,0); } }
+
+  /* ---- sarlavha ---- */
+  .hero { text-align: center; margin-bottom: 30px; animation: rise .7s both; }
+  .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+  h1 { margin: 0 0 14px; font-size: clamp(30px, 6.2vw, 52px); line-height: 1.08; letter-spacing: -.03em; font-weight: 800; text-wrap: balance; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, #5eead4, #f2c261); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin: 0 auto; max-width: 540px; color: var(--ink-2); font-size: clamp(15px, 2.2vw, 17px); line-height: 1.6; text-wrap: pretty; }
+
+  .flow { list-style: none; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 0; margin: 22px 0 0; font-size: 13px; font-weight: 600; }
+  .flow li { padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid var(--line); color: var(--ink); }
+  .flow li.arrow { background: none; border: 0; padding: 0 2px; color: var(--teal); }
+
+  /* ---- shisha karta ---- */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+    padding: clamp(18px, 3.4vw, 28px);
+    animation: rise .8s .08s both;
+  }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 0 0 9px 2px; letter-spacing: .01em; }
+  .row { display: flex; gap: 10px; }
+  .field { position: relative; flex: 1; min-width: 0; }
+  input[type="text"] {
+    width: 100%; height: 56px; padding: 0 56px 0 18px; font: 500 16px/1 var(--font); color: #fff;
+    background: rgba(3, 17, 22, .6); border: 1.5px solid rgba(255,255,255,.16); border-radius: 16px; outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  input::placeholder { color: #8fb0b6; }
+  input:hover { border-color: rgba(255,255,255,.28); }
+  input:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(45,212,191,.2); background: rgba(3,17,22,.8); }
+  .counter { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; pointer-events: none; }
+  button.save {
+    height: 56px; padding: 0 24px; border: 0; border-radius: 16px; cursor: pointer; color: #fff;
+    font: 700 16px/1 var(--font); display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap;
+    background: linear-gradient(135deg, #14a3ad, #0e7c86); box-shadow: 0 10px 26px rgba(14,124,134,.5), inset 0 1px 0 rgba(255,255,255,.3);
+    transition: transform .18s, box-shadow .18s, filter .18s;
+  }
+  button.save:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(14,124,134,.6), inset 0 1px 0 rgba(255,255,255,.3); filter: brightness(1.06); }
+  button.save:active { transform: translateY(0) scale(.98); }
+  button.save:focus-visible, a:focus-visible, .retry:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  button.save[disabled] { cursor: progress; filter: saturate(.7) brightness(.9); transform: none; }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .7s linear infinite; display: none; }
+  button.save[disabled] .spin { display: block; }
+  button.save[disabled] .ico { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .msg { min-height: 22px; margin: 12px 2px 0; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .msg.ok { color: #6ee7b7; }
+  .msg.err { color: var(--red); }
+  .msg svg { flex: none; }
+  .msg.pop { animation: pop .35s both; }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ---- statistika ---- */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 6px; }
+  .stat { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .stat span { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: .04em; text-transform: uppercase; }
+  .stat strong { display: block; margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stat strong.small { font-size: 16px; line-height: 28px; }
+
+  /* ---- ro'yxat ---- */
+  .list-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 12px; }
+  .list-head h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+  .refresh { font: 600 13px var(--font); color: var(--teal); background: none; border: 0; cursor: pointer; padding: 6px 8px; border-radius: 8px; }
+  .refresh:hover { background: rgba(45,212,191,.1); }
+  ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .item {
+    display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+    transition: background .2s, transform .2s, border-color .2s;
+    animation: rise .5s both; animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .item:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); transform: translateX(3px); }
+  .item.fresh { border-color: rgba(45,212,191,.55); box-shadow: 0 0 0 4px rgba(45,212,191,.12), 0 10px 30px rgba(45,212,191,.12); }
+  .ava { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 17px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .who { flex: 1; min-width: 0; }
+  .who b { display: block; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who time { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
+  .id { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-2); padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.07); font-variant-numeric: tabular-nums; }
+  .new { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #052d2a; padding: 4px 9px; border-radius: 999px; background: var(--teal); }
+
+  .skel { height: 66px; border-radius: 16px; background: linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.12) 37%, rgba(255,255,255,.05) 63%); background-size: 400% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+  .empty, .error { text-align: center; padding: 30px 18px; border-radius: 18px; border: 1.5px dashed rgba(255,255,255,.2); color: var(--ink-2); line-height: 1.55; }
+  .empty svg { margin-bottom: 8px; }
+  .empty b, .error b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+  .error { border-color: rgba(255,141,134,.5); background: rgba(255,141,134,.06); }
+  .error b { color: var(--red); }
+  .retry { margin-top: 12px; font: 700 14px var(--font); color: #fff; background: rgba(255,255,255,.12); border: 1px solid var(--line); border-radius: 12px; padding: 9px 16px; cursor: pointer; }
+  .retry:hover { background: rgba(255,255,255,.2); }
+
+  /* ---- muallif ---- */
+  .author {
+    margin-top: 34px; display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(14,124,134,.28), rgba(58,110,165,.18)); border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12);
+    animation: rise .8s .2s both;
+  }
+  .mono {
+    flex: none; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font-weight: 800; font-size: 22px; letter-spacing: .02em; color: #3a2a05;
+    background: linear-gradient(135deg, #f7d58a, #d9a441); box-shadow: 0 10px 26px rgba(217,164,65,.4), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .author .meta { flex: 1; min-width: 0; }
+  .author .role { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .author h3 { margin: 4px 0 3px; font-size: clamp(17px, 3.4vw, 21px); line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+  .author p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+  .cv {
+    flex: none; display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #3a2a05; font-weight: 800; font-size: 14.5px;
+    padding: 13px 18px; border-radius: 14px; background: linear-gradient(135deg, #f7d58a, #e0aa47);
+    box-shadow: 0 10px 24px rgba(217,164,65,.35), inset 0 1px 0 rgba(255,255,255,.6); transition: transform .18s, box-shadow .18s;
+  }
+  .cv:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(217,164,65,.45), inset 0 1px 0 rgba(255,255,255,.6); }
+  .cv svg { transition: transform .2s; }
+  .cv:hover svg { transform: translate(2px, -2px); }
+
+  footer { margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--ink-3); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 600px) {
+    .top { flex-direction: column; align-items: flex-start; margin-bottom: 28px; }
+    .tech { justify-content: flex-start; }
+    .row { flex-direction: column; }
+    button.save { width: 100%; }
+    .author { flex-direction: column; text-align: center; padding: 22px 18px; }
+    .cv { width: 100%; justify-content: center; }
+    .id { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="grid" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 13h6M9 17h3" stroke="#f2c261"/></svg>
+      </div>
+      <div>Ismlar daftari<small>Full-stack namuna loyiha</small></div>
+    </div>
+    <div class="tech" aria-label="Texnologiyalar">
+      <span class="chip"><i></i>Vercel</span>
+      <span class="chip">TiDB Cloud</span>
+      <span class="chip">MySQL</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">Jonli ma'lumotlar bazasi</span>
+    <h1>Ismingizni yozing, u <em>MySQL bazasiga</em> saqlanadi</h1>
+    <p class="lead">Bu sahifa haqiqiy bazaga ulangan: yozgan ismingiz bulutdagi jadvalga tushadi va pastdagi ro'yxatda darhol ko'rinadi.</p>
+    <ol class="flow" aria-label="Ma'lumot yo'li">
+      <li>Brauzer</li><li class="arrow" aria-hidden="true">→</li>
+      <li>Vercel funksiya</li><li class="arrow" aria-hidden="true">→</li>
+      <li>TiDB (MySQL)</li>
+    </ol>
+  </section>
+
+  <main class="card">
+    <form id="form" autocomplete="off" novalidate>
+      <label for="name">Ismingiz</label>
+      <div class="row">
+        <div class="field">
+          <input id="name" name="name" type="text" maxlength="100" placeholder="Masalan: Javohirbek" aria-describedby="msg" required>
+          <span class="counter" id="counter" aria-hidden="true">0/100</span>
+        </div>
+        <button class="save" id="save" type="submit">
+          <span class="spin" aria-hidden="true"></span>
+          <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Saqlash</span>
+        </button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="stats">
+      <div class="stat"><span>Jami ismlar</span><strong id="total">0</strong></div>
+      <div class="stat"><span>Oxirgi yozuv</span><strong class="small" id="last">—</strong></div>
+    </div>
+
+    <div class="list-head">
+      <h2>Saqlanganlar</h2>
+      <button class="refresh" id="refresh" type="button">↻ Yangilash</button>
+    </div>
+    <ul class="names" id="list" aria-live="polite">
+      <li class="skel"></li><li class="skel"></li><li class="skel"></li>
+    </ul>
+  </main>
+
+  <section class="author" aria-label="Muallif haqida">
+    <div class="mono" aria-hidden="true">JA</div>
+    <div class="meta">
+      <div class="role">Platforma muallifi</div>
+      <h4>Zokirov Johongirbek Ilxomjonov o'g'li</h4>
+      <p>Andijon davlat universiteti Talabasi </p>
+    </div>
+    <!-- CV havolasini almashtirish uchun faqat shu href'ni o'zgartiring -->
+    <a class="cv" id="cv" href="https://zokirov johongirbek.netlify.app/" target="_blank" rel="noopener">
+      CV'ni ochish
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a>
+  </section>
+
+  <footer>© 2026 · Vercel + TiDB Cloud bilan yaratilgan o'quv namunasi</footer>
+</div>
+
+<script>
+(() => {
+  const API = '/api/notes';
+  const $ = (id) => document.getElementById(id);
+  const form = $('form'), input = $('name'), saveBtn = $('save'), msg = $('msg'), list = $('list');
+  const total = $('total'), last = $('last'), counter = $('counter');
+  const MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const ICON_OK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>';
+  const ICON_ERR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+
+  // Baza vaqtni UTC'da qaytaradi ("2026-12-09 06:28:04"), brauzer vaqtiga o'giramiz
+  const parseDate = (s) => {
+    const iso = String(s).trim().replace(' ', 'T');
+    const d = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : iso + 'Z');
+    return isNaN(d) ? null : d;
+  };
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  const formatTime = (s) => {
+    const d = parseDate(s);
+    if (!d) return String(s);
+    const now = new Date();
+    const diff = (now - d) / 1000;
+    if (diff < 45) return 'hozirgina';
+    if (diff < 3600) return Math.floor(diff / 60) + ' daqiqa oldin';
+    const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (sameDay(d, now)) return 'Bugun, ' + hm;
+    const yest = new Date(now); yest.setDate(now.getDate() - 1);
+    if (sameDay(d, yest)) return 'Kecha, ' + hm;
+    return d.getDate() + '-' + MONTHS[d.getMonth()] + ', ' + hm;
+  };
+  const hueOf = (s) => { let h = 7; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) % 360; return h; };
+
+  const setMsg = (type, text) => {
+    msg.className = 'msg ' + type + ' pop';
+    msg.innerHTML = type === 'ok' ? ICON_OK : ICON_ERR;
+    const span = document.createElement('span');
+    span.textContent = text;          // textContent: xavfsiz
+    msg.appendChild(span);
+  };
+  const clearMsg = () => { msg.className = 'msg'; msg.textContent = ''; };
+
+  const countUp = (el, to) => {
+    const from = Number(el.textContent) || 0;
+    if (from === to) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 550;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const render = (rows, freshId) => {
+    list.textContent = '';
+    countUp(total, rows.length);
+    last.textContent = rows.length ? formatTime(rows[0].created_at) : '—';
+    if (!rows.length) {
+      list.innerHTML = '<li class="empty"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#8fb0b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><b>Baza hozircha bo\'sh</b>Birinchi ismni yozing, u shu yerda paydo bo\'ladi.</li>';
+      return;
+    }
+    rows.forEach((r, i) => {
+      const li = document.createElement('li');
+      li.className = 'item' + (r.id === freshId ? ' fresh' : '');
+      li.style.setProperty('--i', Math.min(i, 10));
+
+      const ava = document.createElement('div');
+      ava.className = 'ava';
+      const h = hueOf(r.name);
+      ava.style.background = 'linear-gradient(135deg, hsl(' + h + ' 62% 46%), hsl(' + ((h + 40) % 360) + ' 66% 36%))';
+      ava.textContent = (Array.from(r.name.trim())[0] || '?').toUpperCase();
+
+      const who = document.createElement('div');
+      who.className = 'who';
+      const b = document.createElement('b'); b.textContent = r.name;
+      const tm = document.createElement('time'); tm.textContent = formatTime(r.created_at);
+      who.append(b, tm);
+
+      li.append(ava, who);
+      if (r.id === freshId) { const n = document.createElement('span'); n.className = 'new'; n.textContent = 'YANGI'; li.append(n); }
+      const id = document.createElement('span'); id.className = 'id'; id.textContent = '#' + r.id;
+      li.append(id);
+      list.append(li);
+    });
+  };
+
+  const renderError = (text) => {
+    list.textContent = '';
+    const li = document.createElement('li');
+    li.className = 'error';
+    const b = document.createElement('b'); b.textContent = 'Bazaga ulanib bo\'lmadi';
+    const p = document.createElement('div'); p.textContent = text;
+    const btn = document.createElement('button'); btn.className = 'retry'; btn.type = 'button'; btn.textContent = 'Qayta urinish';
+    btn.addEventListener('click', () => load());
+    li.append(b, p, btn);
+    list.append(li);
+  };
+
+  const request = async (opts) => {
+    const res = await fetch(API, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Server xatosi (' + res.status + ')');
+    return data;
+  };
+
+  const load = async (freshId) => {
+    try {
+      const rows = await request({ headers: { Accept: 'application/json' } });
+      render(Array.isArray(rows) ? rows : [], freshId);
+    } catch (err) {
+      renderError(err.message);
+    }
+  };
+
+  input.addEventListener('input', () => { counter.textContent = input.value.length + '/100'; if (msg.classList.contains('err')) clearMsg(); });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) { setMsg('err', "Avval ismingizni yozing"); input.focus(); return; }
+    saveBtn.disabled = true;
+    clearMsg();
+    try {
+      await request({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      input.value = ''; counter.textContent = '0/100';
+      setMsg('ok', 'Saqlandi! Ism bazaga yozildi.');
+      const before = await request({ headers: { Accept: 'application/json' } });
+      render(before, before[0] && before[0].id);
+    } catch (err) {
+      setMsg('err', err.message);
+    } finally {
+      saveBtn.disabled = false;
+      input.focus();
+    }
+  });
+
+  $('refresh').addEventListener('click', () => { clearMsg(); load(); });
+  load();
+})();
+</script>
+</body>
+</html>
